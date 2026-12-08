@@ -1,10 +1,30 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const backendRoot = path.resolve(__dirname, '../..');
-const workspaceRoot = path.resolve(backendRoot, '..');
+
+function findWorkspaceRoot(): string {
+  const cwd = process.cwd();
+  if (
+    fs.existsSync(path.join(cwd, 'admin')) &&
+    fs.existsSync(path.join(cwd, 'backend'))
+  ) {
+    return cwd;
+  }
+  const fromDist = path.resolve(__dirname, '..');
+  if (
+    fs.existsSync(path.join(fromDist, 'admin')) &&
+    fs.existsSync(path.join(fromDist, 'backend'))
+  ) {
+    return fromDist;
+  }
+  return path.resolve(__dirname, '../../..');
+}
+
+export const workspaceRoot = findWorkspaceRoot();
+const backendRoot = path.join(workspaceRoot, 'backend');
 
 // Load .env from workspace root first, then backend/.env if present
 dotenv.config({ path: path.join(workspaceRoot, '.env') });
@@ -16,7 +36,7 @@ function resolveStoragePath(rawPath: string, fallbackRelative: string): string {
 }
 
 export const env = {
-  port: Number(process.env.PORT || 4000),
+  port: Number(process.env.PORT || 3000),
   nodeEnv: process.env.NODE_ENV || 'development',
   databasePath: resolveStoragePath(
     process.env.DATABASE_PATH || '',
