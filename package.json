@@ -1,0 +1,28 @@
+{
+  "name": "rawat-studio-agreements",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "description": "Rawat Studio — Luxury Digital Agreement & Client Signing Platform",
+  "workspaces": [
+    "shared",
+    "backend",
+    "admin",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n BACKEND,ADMIN,CLIENT -c yellow,blue,magenta \"npm run dev --workspace=backend\" \"npm run dev --workspace=admin\" \"npm run dev --workspace=client\"",
+    "dev:backend": "npm run dev --workspace=backend",
+    "dev:admin": "npm run dev --workspace=admin",
+    "dev:client": "npm run dev --workspace=client",
+    "build": "npm run build --workspace=shared && npm run build --workspace=backend && npm run build --workspace=admin && npm run build --workspace=client",
+    "start": "npm run start --workspace=backend",
+    "typecheck": "npm run typecheck --workspace=shared && npm run typecheck --workspace=backend && npm run typecheck --workspace=admin && npm run typecheck --workspace=client"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  }
+}

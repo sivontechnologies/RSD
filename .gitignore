@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.log
+.env
+backend/data/*.sqlite
+backend/data/*.sqlite-wal
+backend/data/*.sqlite-shm
+backend/data/pdfs/*.pdf
+.DS_Store
