@@ -1,11 +1,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import cors from 'cors';
-import express from 'express';
+import express, { type Response } from 'express';
 import { workspaceRoot } from './config/env';
 import { errorHandler } from './middleware/errorHandler';
 import { adminRoutes } from './routes/adminRoutes';
 import { publicRoutes } from './routes/publicRoutes';
+
+function sendNoCacheHtml(res: Response, htmlFilePath: string): void {
+  res.setHeader(
+    'Cache-Control',
+    'no-store, no-cache, must-revalidate, proxy-revalidate'
+  );
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+  res.sendFile(htmlFilePath);
+}
 
 export function createApp() {
   const app = express();
@@ -27,6 +37,7 @@ export function createApp() {
     res.json({
       status: 'ok',
       service: 'Rawat Studio Design — Digital Agreement API',
+      version: '2026.4',
       timestamp: new Date().toISOString(),
     });
   });
@@ -36,19 +47,19 @@ export function createApp() {
 
   // Unified Single-Domain Production Static Serving
   if (fs.existsSync(clientDistDir)) {
-    app.use('/sign', express.static(clientDistDir));
-    app.get('/sign/*', (_req, res) => {
-      res.sendFile(path.join(clientDistDir, 'index.html'));
+    app.use('/sign', express.static(clientDistDir, { index: false }));
+    app.get('/sign*', (_req, res) => {
+      sendNoCacheHtml(res, path.join(clientDistDir, 'index.html'));
     });
   }
 
   if (fs.existsSync(adminDistDir)) {
-    app.use(express.static(adminDistDir));
+    app.use(express.static(adminDistDir, { index: false }));
     app.get('/', (_req, res) => {
       res.redirect('/admin');
     });
     app.get('/admin*', (_req, res) => {
-      res.sendFile(path.join(adminDistDir, 'index.html'));
+      sendNoCacheHtml(res, path.join(adminDistDir, 'index.html'));
     });
   }
 
