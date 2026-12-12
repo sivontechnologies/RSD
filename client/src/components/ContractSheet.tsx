@@ -26,14 +26,14 @@ export function ContractSheet({
         <header className="flex flex-col justify-between gap-4 border-b border-[#E5E2DC] pb-7 sm:flex-row sm:items-start">
           <div>
             <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center border border-[#111827]/20 bg-white text-[10px] font-semibold tracking-[0.22em] text-[#111827]">
+              <span className="flex h-8 w-8 items-center justify-center border border-[#111827]/20 bg-white text-[10px] font-semibold tracking-[0.18em] text-[#111827]">
                 {RAWAT_STUDIO_BRAND.monogram}
               </span>
-              <span className="font-editorial text-2xl font-semibold uppercase tracking-[0.16em] text-[#111827]">
+              <span className="font-editorial text-2xl font-semibold uppercase tracking-[0.14em] text-[#111827]">
                 {document.studioName}
               </span>
             </div>
-            <p className="mt-2 text-[10px] font-medium uppercase tracking-[0.2em] text-[#6B7280]">
+            <p className="mt-2 text-[10px] font-medium uppercase tracking-[0.18em] text-[#6B7280]">
               {document.studioTagline}
             </p>
           </div>
@@ -58,7 +58,12 @@ export function ContractSheet({
 
         {/* Contract Title */}
         <div className="mt-8">
-          <h1 className="font-editorial text-3xl font-semibold leading-tight text-[#111827] sm:text-4xl">
+          <span className="inline-block border border-[#E5E2DC] bg-white px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8A6D34]">
+            {document.type === 'contractor'
+              ? 'Contractor Execution Work Order'
+              : 'Client Design Engagement'}
+          </span>
+          <h1 className="mt-2.5 font-editorial text-3xl font-semibold leading-tight text-[#111827] sm:text-4xl">
             {document.title}
           </h1>
           <p className="mt-1.5 text-xs uppercase tracking-[0.16em] text-[#6B7280]">
@@ -66,21 +71,29 @@ export function ContractSheet({
           </p>
         </div>
 
-        {/* Metadata Block */}
-        <section className="mt-7 grid grid-cols-1 border border-[#E5E2DC] bg-white sm:grid-cols-2">
-          <div className="border-b border-[#E5E2DC] px-5 py-4 sm:border-b-0 sm:border-r">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#6B7280]">
-              Client / Commissioning Party
+        {/* 3-Column Metadata Block: Party Name | Agreed Contract Value | Effective Date */}
+        <section className="mt-7 grid grid-cols-1 border border-[#E5E2DC] bg-white sm:grid-cols-12">
+          <div className="border-b border-[#E5E2DC] px-5 py-4 sm:col-span-5 sm:border-b-0 sm:border-r">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#6B7280]">
+              {document.partyRoleLabel}
             </p>
             <p className="mt-1 font-editorial text-xl font-semibold text-[#111827]">
               {document.clientName}
             </p>
           </div>
-          <div className="px-5 py-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#6B7280]">
-              Effective Agreement Date
+          <div className="border-b border-[#E5E2DC] bg-[#FCFBF8] px-5 py-4 sm:col-span-4 sm:border-b-0 sm:border-r">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8A6D34]">
+              Agreed Contract Value
             </p>
-            <p className="mt-1 font-editorial text-xl font-semibold text-[#111827]">
+            <p className="mt-1 font-editorial text-xl font-bold text-[#111827]">
+              {document.contractValue}
+            </p>
+          </div>
+          <div className="px-5 py-4 sm:col-span-3">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#6B7280]">
+              Effective Date
+            </p>
+            <p className="mt-1 font-editorial text-lg font-semibold text-[#111827]">
               {document.formattedDate}
             </p>
           </div>
@@ -94,11 +107,11 @@ export function ContractSheet({
         </section>
 
         {/* Clauses */}
-        <section className="mt-9 space-y-8">
+        <section className="mt-8 space-y-7">
           {document.clauses.map((clause) => (
             <div
               key={clause.number}
-              className="border-t border-[#E5E2DC]/80 pt-6"
+              className="border-t border-[#E5E2DC]/80 pt-5"
             >
               <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B89655]">
@@ -108,11 +121,11 @@ export function ContractSheet({
                   {clause.heading}
                 </h2>
               </div>
-              <div className="mt-3 space-y-3">
+              <div className="mt-2.5 space-y-2.5">
                 {clause.paragraphs.map((paragraph, index) => (
                   <p
                     key={index}
-                    className="font-editorial text-[16.5px] leading-[1.75] text-[#374151] sm:text-[17.5px]"
+                    className="font-editorial text-[16.5px] leading-[1.72] text-[#374151] sm:text-[17.5px]"
                   >
                     {paragraph}
                   </p>
@@ -123,7 +136,7 @@ export function ContractSheet({
         </section>
 
         {/* Acknowledgment */}
-        <section className="mt-10 border-t border-[#111827]/15 pt-7">
+        <section className="mt-9 border-t border-[#111827]/15 pt-6">
           <p className="font-editorial text-[17px] italic leading-relaxed text-[#111827]">
             {document.acknowledgment}
           </p>

@@ -1,87 +1,151 @@
-import type { AgreementTemplateDefinition } from './types';
+import type {
+  AgreementTemplateDefinition,
+  AgreementType,
+} from './types';
 
 /**
  * ============================================================================
- * RAWAT STUDIO DESIGN — MASTER CLIENT AGREEMENT TEMPLATE
- * (Interior Design, Architectural Layouts & Spatial Execution)
+ * RAWAT STUDIO DESIGN — CONCISE MASTER AGREEMENT TEMPLATES
+ * 1. CLIENT_AGREEMENT_TEMPLATE     -> For Property Owners / Design Clients
+ * 2. CONTRACTOR_AGREEMENT_TEMPLATE -> For Contractors / Site Execution Vendors
  * ============================================================================
  *
- * HOW TO EDIT THIS AGREEMENT:
- * 1. Modify the `title`, `subtitle`, `preamble`, `clauses`, or `acknowledgment`
- *    strings below using plain text.
- * 2. Supported dynamic placeholders anywhere in text:
- *      - {{client_name}}    -> Replaced with the Client's Full Name / Entity
- *      - {{agreement_date}} -> Replaced with the formatted Agreement Date
- * 3. Add, remove, or reorder items in the `clauses` array freely. Both the
- *    client web contract sheet and the print-ready PDF update automatically.
+ * Supported dynamic placeholders anywhere in text:
+ *   - {{client_name}}    -> Client Name OR Contractor / Vendor Name
+ *   - {{contract_value}} -> Formatted Contract / Project Value (e.g., ₹4,50,000)
+ *   - {{agreement_date}} -> Formatted Effective Date
  * ============================================================================
  */
-export const RAWAT_STUDIO_AGREEMENT_TEMPLATE: AgreementTemplateDefinition = {
-  version: '2026.3',
-  documentCodePrefix: 'RSD-AGR',
+
+export const CLIENT_AGREEMENT_TEMPLATE: AgreementTemplateDefinition = {
+  type: 'client',
+  version: '2026.4',
+  documentCodePrefix: 'RSD-CLT',
   studioName: 'Rawat Studio Design',
-  studioTagline: 'INTERIOR DESIGN • ARCHITECTURAL PLANNING • 3D ELEVATIONS',
-  title: 'Interior Design & Architectural Consultancy Agreement',
-  subtitle: 'Master Spatial Layouts, 3D Visualization & Execution Terms',
+  studioTagline: 'INTERIOR DESIGN • ARCHITECTURAL PLANNING • BESPOKE SPACES',
+  title: 'Client Design & Consultancy Agreement',
+  subtitle: 'Project Scope, Commercial Value & Execution Terms',
+  partyRoleLabel: 'CLIENT / PROPERTY OWNER',
+  signatureRoleLabel: 'ACCEPTED & SIGNED BY CLIENT',
 
   preamble:
-    'This Interior Design & Architectural Consultancy Agreement (the "Agreement") is entered into as of {{agreement_date}} by and between Rawat Studio Design ("Studio") and {{client_name}} ("Client"). Both parties agree that the terms below shall govern all architectural floor plans, 2D working drawings, 3D interior and exterior visualizations, material specifications, and design consultancy commissioned under this engagement.',
+    'This Agreement is entered into on {{agreement_date}} between Rawat Studio Design ("Studio") and {{client_name}} ("Client") for a total agreed project value of {{contract_value}}, subject to the terms set forth below.',
 
   clauses: [
     {
       number: '01',
-      heading: 'Scope of Interior Design & Architectural Planning',
+      heading: 'Scope of Services',
       paragraphs: [
-        'Rawat Studio Design agrees to prepare and deliver the agreed architectural floor layouts, technical working drawings, furniture placement plans, electrical and plumbing layouts, 3D visualizations, and bespoke interior design concepts for {{client_name}} in accordance with studio standards.',
-        'Any structural modifications, additional areas, or fresh layout revisions requested by {{client_name}} after approval of a finalized design stage subsequent to {{agreement_date}} shall be treated as additional scope and billed accordingly.',
+        'Rawat Studio Design shall deliver spatial planning, architectural layouts, visual concepts, technical execution drawings, and material selections tailored to the project requirements of {{client_name}}.',
+        'Any structural additions or post-approval scope changes requested after {{agreement_date}} shall be billed separately upon mutual confirmation.',
       ],
     },
     {
       number: '02',
-      heading: 'Site Measurements, Client Inputs & Milestone Approvals',
+      heading: 'Approvals & Revisions',
       paragraphs: [
-        '{{client_name}} agrees to provide accurate site access, plot dimensions, functional requirements, and timely approvals at each milestone (Concept Floor Plan -> 3D Elevation & Interior Views -> Technical Working Drawings).',
-        'Each design phase includes two (2) structured revision rounds. Written or digital sign-off on spatial layouts by {{client_name}} locks floor dimensions before 3D modeling and working drawings commence.',
+        '{{client_name}} agrees to provide accurate site access, functional inputs, and timely stage sign-offs. Each milestone includes up to two (2) structured revision rounds before final drawings are locked for site execution.',
       ],
     },
     {
       number: '03',
-      heading: 'Consultancy Fees, Stage Payments & Retainer',
+      heading: 'Contract Value & Payment Schedule',
       paragraphs: [
-        'To initiate site study and preliminary concept drafting as of {{agreement_date}}, the advance booking retainer is non-refundable once studio allocation and design work have commenced.',
-        'Stage-wise milestone payments shall be settled by {{client_name}} prior to the release of high-resolution CAD/PDF working drawings, 3D renders, and final execution documents.',
+        'The total agreed consultancy/project fee is {{contract_value}}. The initial booking advance is non-refundable once studio work commences, and milestone installments must be cleared prior to the release of final execution deliverables.',
       ],
     },
     {
       number: '04',
-      heading: 'Site Execution Responsibility & Technical Verification',
+      heading: 'Site Execution & Responsibilities',
       paragraphs: [
-        'All architectural drawings and interior specifications prepared by Rawat Studio Design are intended to be executed by qualified civil contractors, structural engineers, and skilled craftsmen on site.',
-        'Unless turnkey execution is separately contracted, on-site civil quality, material procurement, statutory municipal approvals, and site safety remain the responsibility of {{client_name}} and their appointed contractors.',
+        'Unless turnkey execution is explicitly included within {{contract_value}}, on-site civil workmanship, vendor procurement, statutory municipal approvals, and site safety remain the responsibility of {{client_name}} and their appointed contractors.',
       ],
     },
     {
       number: '05',
-      heading: 'Design Copyright & Portfolio Documentation',
+      heading: 'Intellectual Property & Binding Execution',
       paragraphs: [
-        'All architectural drawings, CAD files, 3D models, and bespoke interior details remain the intellectual property of Rawat Studio Design and are licensed to {{client_name}} strictly for single-site execution of the commissioned project.',
-        'Rawat Studio Design retains authorship credit and the right to photograph or showcase 3D renders, drawings, and completed spaces within Rawat Studio Design’s portfolio and publications.',
-      ],
-    },
-    {
-      number: '06',
-      heading: 'Binding Electronic Execution',
-      paragraphs: [
-        'Rawat Studio Design’s total liability under this engagement shall not exceed the consultancy fees actually paid by {{client_name}} under this Agreement. By signing electronically below, {{client_name}} confirms full acceptance of these terms with the same legal validity as a physical signature.',
+        'All designs and drawings remain the intellectual property of Rawat Studio Design, licensed strictly for single-site execution of this project, with studio portfolio rights reserved. Total studio liability shall not exceed the fees paid, and electronic signature below carries full legal force.',
       ],
     },
   ],
 
   acknowledgment:
-    'IN WITNESS WHEREOF, {{client_name}} acknowledges having reviewed and accepted all architectural planning and interior design terms of Rawat Studio Design effective as of {{agreement_date}}.',
+    'IN WITNESS WHEREOF, {{client_name}} confirms acceptance of all terms and the agreed value of {{contract_value}} effective {{agreement_date}}.',
 
   studioRepresentative: {
-    name: 'Rawat Studio Design',
-    role: 'Principal Interior & Architectural Designer',
+    name: 'Ar. Ankit Rawat',
+    role: 'Founder & Principal Architect',
   },
 };
+
+export const CONTRACTOR_AGREEMENT_TEMPLATE: AgreementTemplateDefinition = {
+  type: 'contractor',
+  version: '2026.4',
+  documentCodePrefix: 'RSD-CTR',
+  studioName: 'Rawat Studio Design',
+  studioTagline: 'SITE EXECUTION • WORK ORDER • QUALITY & TIMELINE CONTRACT',
+  title: 'Contractor Work Order & Execution Agreement',
+  subtitle: 'Site Scope, Contract Value, Quality Standards & Payment Terms',
+  partyRoleLabel: 'CONTRACTOR / EXECUTING PARTY',
+  signatureRoleLabel: 'ACCEPTED & SIGNED BY CONTRACTOR',
+
+  preamble:
+    'This Contractor Execution Agreement is executed on {{agreement_date}} between Rawat Studio Design ("Studio") and {{client_name}} ("Contractor") for an agreed contract value of {{contract_value}}, governing all assigned site execution work.',
+
+  clauses: [
+    {
+      number: '01',
+      heading: 'Assigned Work & Specification Compliance',
+      paragraphs: [
+        '{{client_name}} undertakes to execute the assigned site work strictly in accordance with Rawat Studio Design’s approved drawings, dimensions, material brands, and finish benchmarks. No deviation or substitution is permitted without prior approval from the Studio.',
+      ],
+    },
+    {
+      number: '02',
+      heading: 'Contract Value & Stage-Wise Billing',
+      paragraphs: [
+        'The total settled contract amount is {{contract_value}}. Payments shall be released strictly against verified physical site progress and joint measurement certification by Rawat Studio Design. No extra claim beyond {{contract_value}} shall be entertained without a prior written variation order.',
+      ],
+    },
+    {
+      number: '03',
+      heading: 'Workmanship Quality, Rectification & Wastage',
+      paragraphs: [
+        '{{client_name}} shall deploy skilled labor and proper tools at site. Any defective finish, wrong alignment, or material damage caused by negligence shall be dismantled and rectified by {{client_name}} at their own cost without delaying handover.',
+      ],
+    },
+    {
+      number: '04',
+      heading: 'Timeline, Workforce Discipline & Site Safety',
+      paragraphs: [
+        'Timely completion is mandatory. {{client_name}} is solely responsible for daily labor supervision, site cleanliness, worker safety gear, and compliance with building regulations, holding Rawat Studio Design and the property owner harmless against any labor or site accident claims.',
+      ],
+    },
+    {
+      number: '05',
+      heading: 'Retention, Handover & Electronic Acceptance',
+      paragraphs: [
+        'Final settlement of {{contract_value}} is subject to complete snag rectification, site cleaning, and final inspection approval by Rawat Studio Design. Should {{client_name}} abandon or unreasonably delay work, the Studio reserves the right to reassign remaining tasks at the Contractor’s risk and cost. Digital signature below constitutes a legally binding commitment.',
+      ],
+    },
+  ],
+
+  acknowledgment:
+    'IN WITNESS WHEREOF, {{client_name}} accepts this Work Order for {{contract_value}} and agrees to execute all work as per Rawat Studio Design standards effective {{agreement_date}}.',
+
+  studioRepresentative: {
+    name: 'Ar. Ankit Rawat',
+    role: 'Founder & Principal Architect',
+  },
+};
+
+export const RAWAT_STUDIO_AGREEMENT_TEMPLATE = CLIENT_AGREEMENT_TEMPLATE;
+
+export function getAgreementTemplateByType(
+  type: AgreementType = 'client'
+): AgreementTemplateDefinition {
+  return type === 'contractor'
+    ? CONTRACTOR_AGREEMENT_TEMPLATE
+    : CLIENT_AGREEMENT_TEMPLATE;
+}

@@ -62,10 +62,12 @@ export function getDashboardAgreements(
   try {
     const status =
       typeof req.query.status === 'string' ? req.query.status : undefined;
+    const type =
+      typeof req.query.type === 'string' ? req.query.type : undefined;
     const search =
       typeof req.query.search === 'string' ? req.query.search : undefined;
 
-    const agreements = listAgreements({ status, search });
+    const agreements = listAgreements({ status, type, search });
     const metrics = getAgreementMetrics();
 
     res.json({
@@ -86,7 +88,9 @@ export function createNewAgreement(
     const parsed = createAgreementSchema.parse(req.body);
 
     const record = createAgreement({
+      agreementType: parsed.agreement_type,
       clientName: parsed.client_name,
+      contractValue: parsed.contract_value,
       agreementDate: parsed.agreement_date,
     });
 
@@ -141,7 +145,7 @@ export function streamAdminAgreementPdf(
     if (row.status !== 'signed' || !row.pdf_filename) {
       throw new AppError(
         400,
-        'PDF is available only after the client has signed the agreement.',
+        'PDF is available only after the agreement has been signed.',
         'PDF_NOT_READY'
       );
     }
@@ -159,7 +163,7 @@ export function streamAdminAgreementPdf(
     const cleanClient = row.client_name
       .replace(/[^a-zA-Z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
-    const downloadName = `Rawat-Studio-Agreement-${cleanClient}-${row.reference_number}.pdf`;
+    const downloadName = `Rawat-Studio-Design-${cleanClient}-${row.reference_number}.pdf`;
 
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader(

@@ -39,18 +39,26 @@ export function getPublicAgreementByToken(
       );
     }
 
+    const agreementType =
+      row.agreement_type === 'contractor' ? 'contractor' : 'client';
+    const contractValue = row.contract_value || 'As Mutually Agreed';
+
     const renderedDocument = renderAgreementDocument(
       {
         client_name: row.client_name,
         agreement_date: row.agreement_date,
+        contract_value: contractValue,
       },
-      row.reference_number
+      row.reference_number,
+      agreementType
     );
 
     const payload: AgreementPublicView = {
       token: row.token,
       referenceNumber: row.reference_number,
+      agreementType,
       clientName: row.client_name,
+      contractValue: renderedDocument.contractValue,
       agreementDate: row.agreement_date,
       status: row.status,
       createdAt: row.created_at,
@@ -93,12 +101,19 @@ export async function submitPublicAgreementSignature(
     const parsed = signAgreementSchema.parse(req.body);
     const signedAt = new Date().toISOString();
     const signerIp = resolveClientIp(req);
-    const signerUserAgent =
-      String(req.headers['user-agent'] || 'Unknown Browser').slice(0, 500);
+    const signerUserAgent = String(
+      req.headers['user-agent'] || 'Unknown Browser'
+    ).slice(0, 500);
+
+    const agreementType =
+      row.agreement_type === 'contractor' ? 'contractor' : 'client';
+    const contractValue = row.contract_value || 'As Mutually Agreed';
 
     const pdfResult = await generateSignedAgreementPdf({
       referenceNumber: row.reference_number,
+      agreementType,
       clientName: row.client_name,
+      contractValue,
       agreementDate: row.agreement_date,
       signatureDataUrl: parsed.signature_data_url,
       signedAt,
@@ -129,8 +144,10 @@ export async function submitPublicAgreementSignature(
       {
         client_name: updated.client_name,
         agreement_date: updated.agreement_date,
+        contract_value: updated.contract_value || 'As Mutually Agreed',
       },
-      updated.reference_number
+      updated.reference_number,
+      agreementType
     );
 
     res.json({
@@ -138,7 +155,9 @@ export async function submitPublicAgreementSignature(
       agreement: {
         token: updated.token,
         referenceNumber: updated.reference_number,
+        agreementType,
         clientName: updated.client_name,
+        contractValue: renderedDocument.contractValue,
         agreementDate: updated.agreement_date,
         status: updated.status,
         createdAt: updated.created_at,
@@ -182,7 +201,7 @@ export function downloadPublicAgreementPdf(
     const cleanClient = row.client_name
       .replace(/[^a-zA-Z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
-    const downloadName = `Rawat-Studio-Agreement-${cleanClient}-${row.reference_number}.pdf`;
+    const downloadName = `Rawat-Studio-Design-${cleanClient}-${row.reference_number}.pdf`;
 
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader(

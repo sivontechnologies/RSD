@@ -9,6 +9,7 @@ import { AdminLoginView } from './components/AdminLoginView';
 import {
   AgreementsTable,
   type StatusFilter,
+  type TypeFilter,
 } from './components/AgreementsTable';
 import { AmbientStudioBackground } from './components/AmbientStudioBackground';
 import { ConfirmLogoutModal } from './components/ConfirmLogoutModal';
@@ -38,10 +39,13 @@ export function App() {
     total: 0,
     pending: 0,
     signed: 0,
+    clientCount: 0,
+    contractorCount: 0,
   });
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [previewAgreement, setPreviewAgreement] =
@@ -51,7 +55,6 @@ export function App() {
     'loading'
   );
 
-  // Permanently lock Dark Mode on root document & play crisp studio boot loader
   useEffect(() => {
     document.documentElement.classList.add('dark');
     if (window.location.pathname === '/') {
@@ -83,6 +86,7 @@ export function App() {
     try {
       const data = await fetchDashboardAgreements({
         status: statusFilter,
+        type: typeFilter,
         search,
       });
       setAgreements(data.agreements);
@@ -99,7 +103,7 @@ export function App() {
     } finally {
       setLoading(false);
     }
-  }, [authenticated, statusFilter, search, pushToast]);
+  }, [authenticated, statusFilter, typeFilter, search, pushToast]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -170,7 +174,6 @@ export function App() {
           subtitle="Initializing Studio Workspace"
         />
       )}
-      {/* Permanent Dark-Mode 60fps Architectural Canvas Background */}
       <AmbientStudioBackground />
 
       <AdminHeader
@@ -195,8 +198,10 @@ export function App() {
           loading={loading}
           search={search}
           statusFilter={statusFilter}
+          typeFilter={typeFilter}
           onSearchChange={setSearch}
           onStatusFilterChange={setStatusFilter}
+          onTypeFilterChange={setTypeFilter}
           onCopyLink={handleCopyLink}
           onPreviewPdf={setPreviewAgreement}
           onDeletePending={handleDeletePending}

@@ -17,6 +17,10 @@
   font-family: var(--font-serif);
 }
 
+.font-autograph {
+  font-family: 'Alex Brush', 'Cormorant Garamond', cursive;
+}
+
 @keyframes subtleReveal {
   from {
     opacity: 0;

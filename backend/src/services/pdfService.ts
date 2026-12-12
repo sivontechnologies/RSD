@@ -5,12 +5,15 @@ import PDFDocument from 'pdfkit';
 import {
   RAWAT_STUDIO_BRAND,
   renderAgreementDocument,
+  type AgreementType,
 } from '@rawat-studio/shared';
 import { env } from '../config/env';
 
 export interface GenerateSignedPdfInput {
   referenceNumber: string;
+  agreementType?: AgreementType;
   clientName: string;
+  contractValue?: string;
   agreementDate: string;
   signatureDataUrl: string;
   signedAt: string;
@@ -40,24 +43,39 @@ function extractSignatureBuffer(dataUrl: string): Buffer {
   return Buffer.from(base64Part, 'base64');
 }
 
+/**
+ * PDFKit built-in Standard 14 fonts (Times/Helvetica) use WinAnsiEncoding,
+ * which lacks the Unicode ₹ glyph (U+20B9). Convert ₹ -> "Rs. " for crisp PDF text.
+ */
+function pdfSafeText(text: string): string {
+  return text.replace(/₹\s*/g, 'Rs. ');
+}
+
 export async function generateSignedAgreementPdf(
   input: GenerateSignedPdfInput
 ): Promise<GeneratedPdfResult> {
   fs.mkdirSync(env.pdfStorageDir, { recursive: true });
 
+  const agreementType: AgreementType =
+    input.agreementType === 'contractor' ? 'contractor' : 'client';
+
   const rendered = renderAgreementDocument(
     {
       client_name: input.clientName,
       agreement_date: input.agreementDate,
+      contract_value: input.contractValue || 'As Mutually Agreed',
     },
-    input.referenceNumber
+    input.referenceNumber,
+    agreementType
   );
 
   const signatureBuffer = extractSignatureBuffer(input.signatureDataUrl);
 
   const hashPayload = JSON.stringify({
     referenceNumber: input.referenceNumber,
+    agreementType,
     clientName: rendered.clientName,
+    contractValue: rendered.contractValue,
     agreementDate: rendered.rawDate,
     templateVersion: rendered.version,
     signedAt: input.signedAt,
@@ -77,9 +95,9 @@ export async function generateSignedAgreementPdf(
   const pdfFullPath = path.join(env.pdfStorageDir, pdfFilename);
 
   await new Promise<void>((resolve, reject) => {
-    const BOTTOM_MARGIN = 60;
-    const TOP_MARGIN = 54;
-    const SIDE_MARGIN = 52;
+    const BOTTOM_MARGIN = 58;
+    const TOP_MARGIN = 52;
+    const SIDE_MARGIN = 50;
 
     const doc = new PDFDocument({
       size: 'A4',
@@ -93,8 +111,8 @@ export async function generateSignedAgreementPdf(
       info: {
         Title: `${RAWAT_STUDIO_BRAND.name} — ${rendered.title} (${input.referenceNumber})`,
         Author: RAWAT_STUDIO_BRAND.name,
-        Subject: `Executed Client Agreement for ${rendered.clientName}`,
-        Creator: 'Rawat Studio Digital Agreement Engine',
+        Subject: `Executed Agreement for ${rendered.clientName}`,
+        Creator: 'Rawat Studio Design Agreement Engine',
       },
     });
 
@@ -108,21 +126,21 @@ export async function generateSignedAgreementPdf(
     const rightX = pageWidth - SIDE_MARGIN;
     const usableBottomY = pageHeight - BOTTOM_MARGIN;
 
-    // Top Architectural Champagne Accent Rule
+    // Top Champagne Accent Rule
     doc
-      .moveTo(leftX, 38)
-      .lineTo(rightX, 38)
+      .moveTo(leftX, 36)
+      .lineTo(rightX, 36)
       .lineWidth(1.5)
       .strokeColor(COLORS.champagne)
       .stroke();
 
-    // Masthead: RAWAT STUDIO + Reference Badge
+    // Masthead
     doc
       .font('Times-Bold')
-      .fontSize(16)
+      .fontSize(15.5)
       .fillColor(COLORS.obsidian)
-      .text(RAWAT_STUDIO_BRAND.name.toUpperCase(), leftX, 50, {
-        characterSpacing: 2.5,
+      .text(RAWAT_STUDIO_BRAND.name.toUpperCase(), leftX, 48, {
+        characterSpacing: 2.2,
         lineBreak: false,
       });
 
@@ -130,8 +148,8 @@ export async function generateSignedAgreementPdf(
       .font('Helvetica')
       .fontSize(7)
       .fillColor(COLORS.slate)
-      .text(rendered.studioTagline, leftX, 70, {
-        characterSpacing: 1.2,
+      .text(rendered.studioTagline, leftX, 68, {
+        characterSpacing: 1.1,
         lineBreak: false,
       });
 
@@ -139,25 +157,32 @@ export async function generateSignedAgreementPdf(
       .font('Helvetica-Bold')
       .fontSize(8)
       .fillColor(COLORS.champagne)
-      .text('EXECUTED & LOCKED', leftX, 52, {
-        width: contentWidth,
-        align: 'right',
-        characterSpacing: 1.1,
-      });
+      .text(
+        agreementType === 'contractor'
+          ? 'CONTRACTOR WORK ORDER • LOCKED'
+          : 'CLIENT AGREEMENT • LOCKED',
+        leftX,
+        50,
+        {
+          width: contentWidth,
+          align: 'right',
+          characterSpacing: 0.9,
+        }
+      );
 
     doc
       .font('Helvetica')
       .fontSize(8)
       .fillColor(COLORS.slate)
-      .text(`REF: ${rendered.referenceNumber}`, leftX, 66, {
+      .text(`REF: ${rendered.referenceNumber}`, leftX, 64, {
         width: contentWidth,
         align: 'right',
       });
 
     // Hairline divider
     doc
-      .moveTo(leftX, 88)
-      .lineTo(rightX, 88)
+      .moveTo(leftX, 85)
+      .lineTo(rightX, 85)
       .lineWidth(0.75)
       .strokeColor(COLORS.border)
       .stroke();
@@ -165,91 +190,133 @@ export async function generateSignedAgreementPdf(
     // Document Title & Subtitle
     doc
       .font('Times-Roman')
-      .fontSize(18.5)
+      .fontSize(18)
       .fillColor(COLORS.obsidian)
-      .text(rendered.title, leftX, 102, {
+      .text(pdfSafeText(rendered.title), leftX, 98, {
         width: contentWidth,
       });
 
     doc
       .font('Helvetica')
-      .fontSize(9)
+      .fontSize(8.5)
       .fillColor(COLORS.slate)
-      .text(rendered.subtitle, leftX, doc.y + 3, {
+      .text(pdfSafeText(rendered.subtitle), leftX, doc.y + 3, {
         width: contentWidth,
       });
 
-    // Metadata Box
-    const metaTop = doc.y + 14;
-    const metaHeight = 58;
+    // 3-Column Metadata Box: Party Name | Contract Value | Effective Date
+    const metaTop = doc.y + 13;
+    const metaHeight = 56;
     doc
       .roundedRect(leftX, metaTop, contentWidth, metaHeight, 2)
       .fillAndStroke(COLORS.ivoryBg, COLORS.border);
 
-    const col1X = leftX + 14;
-    const col2X = leftX + contentWidth / 2 + 12;
+    const col1Width = contentWidth * 0.42;
+    const col2Width = contentWidth * 0.31;
+    const col3Width = contentWidth * 0.27;
+
+    const div1X = leftX + col1Width;
+    const div2X = div1X + col2Width;
 
     doc
-      .moveTo(leftX + contentWidth / 2, metaTop + 10)
-      .lineTo(leftX + contentWidth / 2, metaTop + metaHeight - 10)
+      .moveTo(div1X, metaTop + 10)
+      .lineTo(div1X, metaTop + metaHeight - 10)
       .lineWidth(0.5)
       .strokeColor(COLORS.border)
       .stroke();
 
     doc
+      .moveTo(div2X, metaTop + 10)
+      .lineTo(div2X, metaTop + metaHeight - 10)
+      .lineWidth(0.5)
+      .strokeColor(COLORS.border)
+      .stroke();
+
+    // Column 1: Client or Contractor Name
+    doc
       .font('Helvetica')
-      .fontSize(7)
+      .fontSize(6.5)
       .fillColor(COLORS.slate)
-      .text('CLIENT / COMMISSIONING PARTY', col1X, metaTop + 12, {
-        characterSpacing: 1,
+      .text(rendered.partyRoleLabel, leftX + 12, metaTop + 12, {
+        characterSpacing: 0.8,
+        width: col1Width - 20,
+        lineBreak: false,
       });
 
     doc
       .font('Times-Bold')
-      .fontSize(12)
+      .fontSize(11.5)
       .fillColor(COLORS.obsidian)
-      .text(rendered.clientName, col1X, metaTop + 25, {
-        width: contentWidth / 2 - 28,
+      .text(pdfSafeText(rendered.clientName), leftX + 12, metaTop + 25, {
+        width: col1Width - 20,
         ellipsis: true,
+        lineBreak: false,
       });
 
+    // Column 2: Contract Value
     doc
       .font('Helvetica')
-      .fontSize(7)
+      .fontSize(6.5)
       .fillColor(COLORS.slate)
-      .text('EFFECTIVE AGREEMENT DATE', col2X, metaTop + 12, {
-        characterSpacing: 1,
+      .text('AGREED CONTRACT VALUE', div1X + 12, metaTop + 12, {
+        characterSpacing: 0.8,
+        width: col2Width - 20,
+        lineBreak: false,
       });
 
     doc
       .font('Times-Bold')
-      .fontSize(12)
+      .fontSize(11.5)
       .fillColor(COLORS.obsidian)
-      .text(rendered.formattedDate, col2X, metaTop + 25, {
-        width: contentWidth / 2 - 28,
+      .text(pdfSafeText(rendered.contractValue), div1X + 12, metaTop + 25, {
+        width: col2Width - 20,
+        ellipsis: true,
+        lineBreak: false,
       });
 
-    doc.y = metaTop + metaHeight + 16;
+    // Column 3: Effective Date
+    doc
+      .font('Helvetica')
+      .fontSize(6.5)
+      .fillColor(COLORS.slate)
+      .text('EFFECTIVE DATE', div2X + 12, metaTop + 12, {
+        characterSpacing: 0.8,
+        width: col3Width - 20,
+        lineBreak: false,
+      });
+
+    doc
+      .font('Times-Bold')
+      .fontSize(11)
+      .fillColor(COLORS.obsidian)
+      .text(rendered.formattedDate, div2X + 12, metaTop + 25, {
+        width: col3Width - 20,
+        ellipsis: true,
+        lineBreak: false,
+      });
+
+    doc.y = metaTop + metaHeight + 14;
 
     // Preamble
     doc
       .font('Times-Roman')
       .fontSize(10)
       .fillColor(COLORS.charcoal)
-      .text(rendered.preamble, leftX, doc.y, {
+      .text(pdfSafeText(rendered.preamble), leftX, doc.y, {
         width: contentWidth,
         align: 'justify',
-        lineGap: 2.6,
+        lineGap: 2.4,
       });
 
-    doc.moveDown(0.8);
+    doc.moveDown(0.7);
 
-    // Numbered Clauses — tightly measured so no orphan headings or extra blank pages occur
+    // Numbered Clauses
     for (const clause of rendered.clauses) {
-      const headingHeight = 28;
-      const firstParaHeight = doc.heightOfString(clause.paragraphs[0] || '', {
+      const headingHeight = 26;
+      const firstPara = pdfSafeText(clause.paragraphs[0] || '');
+      const firstParaHeight = doc.heightOfString(firstPara, {
         width: contentWidth,
-        lineGap: 2.4,
+        lineGap: 2.3,
       });
 
       if (doc.y + headingHeight + firstParaHeight > usableBottomY) {
@@ -259,7 +326,7 @@ export async function generateSignedAgreementPdf(
 
       doc
         .font('Helvetica-Bold')
-        .fontSize(8)
+        .fontSize(7.5)
         .fillColor(COLORS.champagne)
         .text(`CLAUSE ${clause.number}`, leftX, doc.y, {
           characterSpacing: 1.1,
@@ -267,18 +334,19 @@ export async function generateSignedAgreementPdf(
 
       doc
         .font('Times-Bold')
-        .fontSize(11.5)
+        .fontSize(11)
         .fillColor(COLORS.obsidian)
-        .text(clause.heading, leftX, doc.y + 1, {
+        .text(pdfSafeText(clause.heading), leftX, doc.y + 1, {
           width: contentWidth,
         });
 
       doc.y += 3;
 
-      for (const paragraph of clause.paragraphs) {
+      for (const rawParagraph of clause.paragraphs) {
+        const paragraph = pdfSafeText(rawParagraph);
         const pHeight = doc.heightOfString(paragraph, {
           width: contentWidth,
-          lineGap: 2.4,
+          lineGap: 2.3,
         });
         if (doc.y + pHeight > usableBottomY) {
           doc.addPage();
@@ -292,22 +360,20 @@ export async function generateSignedAgreementPdf(
           .text(paragraph, leftX, doc.y, {
             width: contentWidth,
             align: 'justify',
-            lineGap: 2.4,
+            lineGap: 2.3,
           });
-        doc.y += 6;
+        doc.y += 5;
       }
 
-      doc.y += 5;
+      doc.y += 4;
     }
 
-    // Total height required for Acknowledgment + Signature Block + Audit Certificate (~225pt)
-    const executionBlockRequiredHeight = 230;
+    const executionBlockRequiredHeight = 220;
     if (doc.y + executionBlockRequiredHeight > usableBottomY) {
       doc.addPage();
       doc.y = TOP_MARGIN + 8;
     }
 
-    // Hairline before Acknowledgment
     doc
       .moveTo(leftX, doc.y + 4)
       .lineTo(rightX, doc.y + 4)
@@ -315,43 +381,67 @@ export async function generateSignedAgreementPdf(
       .strokeColor(COLORS.border)
       .stroke();
 
-    doc.y += 12;
+    doc.y += 11;
 
     doc
       .font('Times-Italic')
-      .fontSize(10)
+      .fontSize(9.8)
       .fillColor(COLORS.obsidian)
-      .text(rendered.acknowledgment, leftX, doc.y, {
+      .text(pdfSafeText(rendered.acknowledgment), leftX, doc.y, {
         width: contentWidth,
-        lineGap: 2.2,
+        lineGap: 2,
       });
 
     // Two-column Signature Block
-    const sigTop = doc.y + 16;
+    const sigTop = doc.y + 14;
     const colWidth = (contentWidth - 32) / 2;
     const rightColX = leftX + colWidth + 32;
 
-    // Left: Studio Block
+    // Left: Studio Owner Signature Block (Ar. Ankit Rawat)
     doc
       .font('Helvetica')
-      .fontSize(7)
+      .fontSize(6.8)
       .fillColor(COLORS.slate)
-      .text('FOR & ON BEHALF OF STUDIO', leftX, sigTop, {
-        characterSpacing: 1,
+      .text(
+        `FOR & ON BEHALF OF ${RAWAT_STUDIO_BRAND.name.toUpperCase()}`,
+        leftX,
+        sigTop,
+        {
+          characterSpacing: 0.7,
+          lineBreak: false,
+        }
+      );
+
+    // Handwritten-style fountain-pen autograph + flourish stroke for Ar. Ankit Rawat
+    doc.save();
+    doc.rotate(-2.5, { origin: [leftX + 12, sigTop + 34] });
+    doc
+      .font('Times-BoldItalic')
+      .fontSize(18.5)
+      .fillColor('#0F172A')
+      .text('Ankit Rawat', leftX + 8, sigTop + 19, {
+        characterSpacing: 0.4,
         lineBreak: false,
       });
+    doc
+      .moveTo(leftX + 6, sigTop + 43)
+      .bezierCurveTo(
+        leftX + 44,
+        sigTop + 37,
+        leftX + 88,
+        sigTop + 45,
+        leftX + 126,
+        sigTop + 38
+      )
+      .lineWidth(0.95)
+      .lineCap('round')
+      .strokeColor('#1E293B')
+      .stroke();
+    doc.restore();
 
     doc
-      .font('Times-Italic')
-      .fontSize(17)
-      .fillColor(COLORS.obsidian)
-      .text(RAWAT_STUDIO_BRAND.name, leftX, sigTop + 22, {
-        lineBreak: false,
-      });
-
-    doc
-      .moveTo(leftX, sigTop + 58)
-      .lineTo(leftX + colWidth, sigTop + 58)
+      .moveTo(leftX, sigTop + 55)
+      .lineTo(leftX + colWidth, sigTop + 55)
       .lineWidth(0.75)
       .strokeColor(COLORS.obsidian)
       .stroke();
@@ -360,7 +450,7 @@ export async function generateSignedAgreementPdf(
       .font('Helvetica-Bold')
       .fontSize(8.5)
       .fillColor(COLORS.obsidian)
-      .text(rendered.studioRepresentative.name, leftX, sigTop + 64, {
+      .text(rendered.studioRepresentative.name, leftX, sigTop + 61, {
         lineBreak: false,
       });
 
@@ -371,23 +461,23 @@ export async function generateSignedAgreementPdf(
       .text(
         `${rendered.studioRepresentative.role} • ${rendered.formattedDate}`,
         leftX,
-        sigTop + 76,
+        sigTop + 73,
         { width: colWidth, lineBreak: false }
       );
 
-    // Right: Client Digital Signature Block
+    // Right: Client or Contractor Digital Signature Block
     doc
       .font('Helvetica')
       .fontSize(7)
       .fillColor(COLORS.slate)
-      .text('ACCEPTED & EXECUTED BY CLIENT', rightColX, sigTop, {
-        characterSpacing: 1,
+      .text(rendered.signatureRoleLabel, rightColX, sigTop, {
+        characterSpacing: 0.9,
         lineBreak: false,
       });
 
     try {
-      doc.image(signatureBuffer, rightColX + 4, sigTop + 10, {
-        fit: [colWidth - 8, 44],
+      doc.image(signatureBuffer, rightColX + 4, sigTop + 9, {
+        fit: [colWidth - 8, 43],
         align: 'center',
         valign: 'center',
       });
@@ -396,14 +486,14 @@ export async function generateSignedAgreementPdf(
         .font('Times-Italic')
         .fontSize(14)
         .fillColor(COLORS.obsidian)
-        .text(rendered.clientName, rightColX, sigTop + 26, {
+        .text(pdfSafeText(rendered.clientName), rightColX, sigTop + 24, {
           lineBreak: false,
         });
     }
 
     doc
-      .moveTo(rightColX, sigTop + 58)
-      .lineTo(rightColX + colWidth, sigTop + 58)
+      .moveTo(rightColX, sigTop + 55)
+      .lineTo(rightColX + colWidth, sigTop + 55)
       .lineWidth(0.75)
       .strokeColor(COLORS.obsidian)
       .stroke();
@@ -412,7 +502,7 @@ export async function generateSignedAgreementPdf(
       .font('Helvetica-Bold')
       .fontSize(8.5)
       .fillColor(COLORS.obsidian)
-      .text(rendered.clientName, rightColX, sigTop + 64, {
+      .text(pdfSafeText(rendered.clientName), rightColX, sigTop + 61, {
         width: colWidth,
         ellipsis: true,
         lineBreak: false,
@@ -427,13 +517,13 @@ export async function generateSignedAgreementPdf(
       .font('Helvetica')
       .fontSize(7.5)
       .fillColor(COLORS.slate)
-      .text(`Signed: ${formattedSignedTimestamp}`, rightColX, sigTop + 76, {
+      .text(`Signed: ${formattedSignedTimestamp}`, rightColX, sigTop + 73, {
         lineBreak: false,
       });
 
-    // Digital Audit Verification Certificate Box
-    const auditTop = sigTop + 98;
-    const auditHeight = 68;
+    // Audit Certificate Box
+    const auditTop = sigTop + 93;
+    const auditHeight = 66;
 
     doc
       .roundedRect(leftX, auditTop, contentWidth, auditHeight, 2)
@@ -444,10 +534,10 @@ export async function generateSignedAgreementPdf(
       .fontSize(7)
       .fillColor(COLORS.obsidian)
       .text(
-        'RAWAT STUDIO — DIGITAL EXECUTION & AUDIT CERTIFICATE',
+        'RAWAT STUDIO DESIGN — DIGITAL EXECUTION & AUDIT CERTIFICATE',
         leftX + 12,
         auditTop + 9,
-        { characterSpacing: 1, lineBreak: false }
+        { characterSpacing: 0.9, lineBreak: false }
       );
 
     const truncatedUa =
@@ -460,22 +550,21 @@ export async function generateSignedAgreementPdf(
       .fontSize(7)
       .fillColor(COLORS.slate)
       .text(
-        `Timestamp (UTC): ${formattedSignedTimestamp}   |   Client IP: ${input.signerIp}   |   Template: v${rendered.version}`,
+        `Timestamp (UTC): ${formattedSignedTimestamp}   |   Signer IP: ${input.signerIp}   |   Value: ${pdfSafeText(rendered.contractValue)}`,
         leftX + 12,
-        auditTop + 23,
+        auditTop + 22,
         { width: contentWidth - 24, lineBreak: false }
       )
-      .text(`User-Agent: ${truncatedUa}`, leftX + 12, auditTop + 36, {
+      .text(`User-Agent: ${truncatedUa}`, leftX + 12, auditTop + 35, {
         width: contentWidth - 24,
         lineBreak: false,
       })
-      .text(`SHA-256 Digest: ${documentHash}`, leftX + 12, auditTop + 49, {
+      .text(`SHA-256 Digest: ${documentHash}`, leftX + 12, auditTop + 48, {
         width: contentWidth - 24,
         lineBreak: false,
       });
 
-    // CRITICAL: Snapshot exact content page count BEFORE stamping headers/footers,
-    // and temporarily zero top/bottom margins while stamping so PDFKit NEVER spawns extra pages!
+    // Stamp exact content pages without ever spawning extra trailing pages
     const pageRange = doc.bufferedPageRange();
     const totalContentPages = pageRange.count;
 
@@ -493,26 +582,26 @@ export async function generateSignedAgreementPdf(
           .fontSize(7)
           .fillColor(COLORS.muted)
           .text(
-            `${RAWAT_STUDIO_BRAND.name.toUpperCase()} — ${rendered.title}`,
+            `${RAWAT_STUDIO_BRAND.name.toUpperCase()} — ${pdfSafeText(rendered.title)}`,
             leftX,
-            26,
+            24,
             { lineBreak: false }
           )
-          .text(`REF: ${rendered.referenceNumber}`, leftX, 26, {
+          .text(`REF: ${rendered.referenceNumber}`, leftX, 24, {
             width: contentWidth,
             align: 'right',
             lineBreak: false,
           });
 
         doc
-          .moveTo(leftX, 38)
-          .lineTo(rightX, 38)
+          .moveTo(leftX, 36)
+          .lineTo(rightX, 36)
           .lineWidth(0.5)
           .strokeColor(COLORS.border)
           .stroke();
       }
 
-      const footerY = pageHeight - 34;
+      const footerY = pageHeight - 32;
       doc
         .moveTo(leftX, footerY - 7)
         .lineTo(rightX, footerY - 7)

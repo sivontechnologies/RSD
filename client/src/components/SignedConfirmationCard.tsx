@@ -65,13 +65,21 @@ export function SignedConfirmationCard({
       </p>
 
       {/* Audit Metadata Strip */}
-      <div className="mt-5 grid grid-cols-1 gap-3 border border-[#E5E2DC] bg-[#FAF9F6] p-4 text-xs sm:grid-cols-3">
+      <div className="mt-5 grid grid-cols-1 gap-3 border border-[#E5E2DC] bg-[#FAF9F6] p-4 text-xs sm:grid-cols-4">
         <div>
           <span className="block text-[10px] uppercase tracking-[0.16em] text-[#6B7280]">
             Reference
           </span>
           <span className="mt-0.5 block font-mono font-medium text-[#111827]">
             {agreement.referenceNumber}
+          </span>
+        </div>
+        <div>
+          <span className="block text-[10px] uppercase tracking-[0.16em] text-[#8A6D34]">
+            Contract Value
+          </span>
+          <span className="mt-0.5 block font-semibold text-[#111827]">
+            {agreement.contractValue}
           </span>
         </div>
         <div>
@@ -91,7 +99,7 @@ export function SignedConfirmationCard({
             className="mt-0.5 block truncate font-mono text-[11px] text-[#374151]"
           >
             {agreement.documentHash
-              ? `${agreement.documentHash.slice(0, 20)}...`
+              ? `${agreement.documentHash.slice(0, 16)}...`
               : 'Verified'}
           </span>
         </div>

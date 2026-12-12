@@ -87,7 +87,7 @@ export function App() {
             {RAWAT_STUDIO_BRAND.name}
           </span>
           <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#6B7280]">
-            Official Client Agreement Portal
+            Official Agreement & Work Order Portal
           </span>
         </div>
       </div>
@@ -137,6 +137,7 @@ export function App() {
               executionSlot={
                 agreement.status === 'pending' ? (
                   <SignaturePadBox
+                    agreementType={agreement.agreementType}
                     clientName={agreement.renderedDocument.clientName}
                     formattedDate={agreement.renderedDocument.formattedDate}
                     studioRepName={
@@ -150,17 +151,58 @@ export function App() {
                     onSubmitSignature={handleSign}
                   />
                 ) : (
-                  <div className="flex items-center justify-between border border-[#E5E2DC] bg-white px-5 py-4 text-xs text-[#4B5563]">
-                    <div className="flex items-center gap-2">
-                      <Lock className="h-3.5 w-3.5 text-[#B89655]" />
-                      <span>
-                        Digitally executed by{' '}
-                        <strong className="font-medium text-[#111827]">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="flex flex-col justify-between border border-[#E5E2DC] bg-white p-5">
+                      <div>
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#6B7280]">
+                          For & On Behalf of {RAWAT_STUDIO_BRAND.name}
+                        </p>
+                        <div className="mt-4 select-none pl-1">
+                          <p className="font-autograph -rotate-2 text-3xl leading-none text-[#0F172A]">
+                            Ankit Rawat
+                          </p>
+                          <svg
+                            viewBox="0 0 150 14"
+                            fill="none"
+                            className="mt-0.5 h-2.5 w-32 text-[#1E293B]"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M3 10 C45 3, 98 11, 145 4"
+                              stroke="currentColor"
+                              strokeWidth="1.25"
+                              strokeLinecap="round"
+                            />
+                          </svg>
+                        </div>
+                      </div>
+                      <div className="mt-5 border-t border-[#111827]/70 pt-2">
+                        <p className="text-xs font-semibold text-[#111827]">
+                          {agreement.renderedDocument.studioRepresentative.name}
+                        </p>
+                        <p className="text-[11px] text-[#6B7280]">
+                          {agreement.renderedDocument.studioRepresentative.role}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col justify-between border border-[#E5E2DC] bg-white p-5">
+                      <div className="flex items-start gap-2 text-xs text-[#4B5563]">
+                        <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B89655]" />
+                        <span>
+                          Digitally executed & locked. Download the official PDF
+                          copy above to view the embedded digital signature &
+                          audit certificate.
+                        </span>
+                      </div>
+                      <div className="mt-5 border-t border-[#111827]/70 pt-2">
+                        <p className="text-xs font-semibold text-[#111827]">
                           {agreement.clientName}
-                        </strong>
-                        . Download the signed PDF above to view the embedded
-                        signature & audit certificate.
-                      </span>
+                        </p>
+                        <p className="text-[11px] text-[#6B7280]">
+                          {agreement.renderedDocument.signatureRoleLabel}
+                        </p>
+                      </div>
                     </div>
                   </div>
                 )

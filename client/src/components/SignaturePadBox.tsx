@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import SignatureCanvas from 'react-signature-canvas';
 import { CheckCircle2, Eraser, PenLine } from 'lucide-react';
-import { RAWAT_STUDIO_BRAND } from '@rawat-studio/shared';
+import { RAWAT_STUDIO_BRAND, type AgreementType } from '@rawat-studio/shared';
 
 interface SignaturePadBoxProps {
+  agreementType?: AgreementType;
   clientName: string;
   formattedDate: string;
   studioRepName: string;
@@ -16,6 +17,7 @@ interface SignaturePadBoxProps {
 const CANVAS_HEIGHT = 185;
 
 export function SignaturePadBox({
+  agreementType = 'client',
   clientName,
   formattedDate,
   studioRepName,
@@ -80,18 +82,33 @@ export function SignaturePadBox({
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
-        {/* Studio Counterparty Block */}
+        {/* Studio Owner Counterparty Block (Ar. Ankit Rawat) */}
         <div className="flex flex-col justify-between border border-[#E5E2DC] bg-white p-5 md:col-span-5">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#6B7280]">
-              For & On Behalf of Studio
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#6B7280]">
+              For & On Behalf of {RAWAT_STUDIO_BRAND.name}
             </p>
-            <p className="mt-5 font-editorial text-3xl italic text-[#111827]">
-              {RAWAT_STUDIO_BRAND.name}
-            </p>
+            <div className="mt-5 select-none pl-1">
+              <p className="font-autograph -rotate-2 text-4xl leading-none text-[#0F172A]">
+                Ankit Rawat
+              </p>
+              <svg
+                viewBox="0 0 150 14"
+                fill="none"
+                className="mt-0.5 h-3 w-36 text-[#1E293B]"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 10 C45 3, 98 11, 145 4"
+                  stroke="currentColor"
+                  strokeWidth="1.25"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
           </div>
 
-          <div className="mt-8 border-t border-[#111827]/70 pt-2.5">
+          <div className="mt-6 border-t border-[#111827]/70 pt-2.5">
             <p className="text-xs font-semibold text-[#111827]">
               {studioRepName}
             </p>
@@ -106,7 +123,9 @@ export function SignaturePadBox({
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#111827]">
               <PenLine className="h-3 w-3 text-[#B89655]" />
-              Client Digital Signature
+              {agreementType === 'contractor'
+                ? 'Contractor Digital Signature'
+                : 'Client Digital Signature'}
             </span>
 
             <button

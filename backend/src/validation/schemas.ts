@@ -31,11 +31,17 @@ export const adminLoginSchema = z
   });
 
 export const createAgreementSchema = z.object({
+  agreement_type: z.enum(['client', 'contractor']).default('client'),
   client_name: z
-    .string({ required_error: 'Client name is required.' })
+    .string({ required_error: 'Party name is required.' })
     .trim()
-    .min(2, 'Client name must be at least 2 characters.')
-    .max(140, 'Client name cannot exceed 140 characters.'),
+    .min(2, 'Name must be at least 2 characters.')
+    .max(140, 'Name cannot exceed 140 characters.'),
+  contract_value: z
+    .string({ required_error: 'Contract value is required.' })
+    .trim()
+    .min(1, 'Please enter the agreed contract value.')
+    .max(80, 'Contract value cannot exceed 80 characters.'),
   agreement_date: z
     .string({ required_error: 'Agreement date is required.' })
     .trim()

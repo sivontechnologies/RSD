@@ -57,11 +57,15 @@ export async function loginAdminApi(
 
 export async function fetchDashboardAgreements(params?: {
   status?: string;
+  type?: string;
   search?: string;
 }): Promise<{ metrics: AgreementMetrics; agreements: AgreementRecord[] }> {
   const searchParams = new URLSearchParams();
   if (params?.status && params.status !== 'all') {
     searchParams.set('status', params.status);
+  }
+  if (params?.type && params.type !== 'all') {
+    searchParams.set('type', params.type);
   }
   if (params?.search?.trim()) {
     searchParams.set('search', params.search.trim());
